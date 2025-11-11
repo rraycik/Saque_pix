@@ -1,0 +1,9 @@
+.idea
+.DS_Store
+*.log
+*.pid
+runtime/
+vendor/
+.env
+.phpunit*
+composer.lock

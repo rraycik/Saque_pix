@@ -1,0 +1,10 @@
+includes:
+    - vendor/phpstan/phpstan/conf/bleedingEdge.neon
+
+parameters:
+    level: 0
+    paths:
+        - app
+    excludePaths:
+        - app/Kernel
+    checkMissingIterableValueType: false

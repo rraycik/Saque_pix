@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  hyperf:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hyperf-app
+    restart: unless-stopped
+    working_dir: /opt/www
+    volumes:
+      - ./:/opt/www
+    ports:
+      - "9501:9501"
+    environment:
+      - APP_ENV=dev
+      - SCAN_CACHEABLE=false
+    depends_on:
+      - mysql
+      - mailhog
+    networks:
+      - saque-pix-network
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: saque_pix
+      MYSQL_USER: hyperf
+      MYSQL_PASSWORD: hyperf123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - saque-pix-network
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - saque-pix-network
+
+  cron:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hyperf-cron
+    restart: unless-stopped
+    working_dir: /opt/www
+    volumes:
+      - ./:/opt/www
+    command: php bin/hyperf.php cron:run
+    depends_on:
+      - mysql
+      - hyperf
+    networks:
+      - saque-pix-network
+
+networks:
+  saque-pix-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
